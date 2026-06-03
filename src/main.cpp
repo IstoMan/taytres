@@ -1,29 +1,42 @@
 #include <algorithm>
 #include <array>
+#include <print>
 #include <raylib.h>
 
-constexpr int CELL_SIZE = 60;
-constexpr int ROWS = 20;
-constexpr int COLS = 10;
+struct Board
+{
 
-constexpr std::array<std::array<int, COLS>, ROWS> board = {};
+    static constexpr int c_CellSize = 60;
+    static constexpr int c_NumRows = 20;
+    static constexpr int c_NumCols = 10;
+    std::array<std::array<int, c_NumCols>, c_NumRows> m_Board = {};
+};
+
+Board g_Board = {};
 
 class Block
 {
-    std::array<std::array<int, 4>, 4> m_Shape = {{{1, 1}, {}}};
+    std::array<std::array<int, 4>, 2> m_Shape = {{{0, 0, 0, 0}, {1, 1, 1, 1}}};
     int m_PosX = -1, m_PosY = -1;
 
   public:
     void Draw(int x, int y)
     {
-        m_PosX = std::min(x++, COLS);
-        m_PosY = std::min(y++, ROWS);
+        std::println("<{}, {}>", g_Board.c_NumRows, g_Board.c_NumCols);
+        m_PosX = std::min(x, g_Board.c_NumCols);
+        m_PosY = std::min(y, g_Board.c_NumRows);
 
-        for (int j = m_PosY; j < m_PosY + 2; j++)
+        for (int sj = 0; sj < static_cast<int>(m_Shape.size()); sj++)
         {
-            for (int i = m_PosX; i < m_PosX + 2; i++)
+            for (int si = 0; si < static_cast<int>(m_Shape[sj].size()); si++)
             {
-                DrawRectangle(i * CELL_SIZE, j * CELL_SIZE, CELL_SIZE, CELL_SIZE, RED);
+                if (m_Shape[sj][si] == 1)
+                {
+                    const int i = m_PosX + si;
+                    const int j = m_PosY + sj;
+                    DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
+                                  g_Board.c_CellSize, RED);
+                }
             }
         }
     }
@@ -32,20 +45,22 @@ class Block
 int main(void)
 {
     InitWindow(720, 1280, "Taytris");
-    Block b;
+    Block block;
 
     int x = 0, y = 0;
     while (!WindowShouldClose())
     {
         BeginDrawing();
+        ClearBackground(BLUE);
 
         // taking the rows out
-        for (int j = 0; const std::array<int, 10> &r : board)
+        for (int j = 0; const std::array<int, 10> &r : g_Board.m_Board)
         {
             // the columns of the row
             for (int i = 0; const int &_ : r)
             {
-                DrawRectangle(i * CELL_SIZE, j * CELL_SIZE, CELL_SIZE, CELL_SIZE, PINK);
+                DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize, g_Board.c_CellSize,
+                              PINK);
                 ++i;
             }
             ++j;
@@ -68,9 +83,7 @@ int main(void)
             y++;
         }
 
-        b.Draw(x, y);
-
-        ClearBackground(BLUE);
+        block.Draw(x, y);
 
         EndDrawing();
     }
