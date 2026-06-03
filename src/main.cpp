@@ -26,10 +26,8 @@ class Block
   public:
     void Move()
     {
-        const int shapeW = static_cast<int>(m_Shape[0].size());
-        const int shapeH = static_cast<int>(m_Shape.size());
-        const int maxX = g_Board.c_NumCols - shapeW;
-        const int maxY = g_Board.c_NumRows - shapeH;
+        const int maxX = g_Board.c_NumCols - m_Width;
+        const int maxY = g_Board.c_NumRows - m_Height;
         if (IsKeyPressed(KEY_RIGHT))
             m_PosX = std::clamp(m_PosX + 1, 0, maxX);
         else if (IsKeyPressed(KEY_LEFT))
