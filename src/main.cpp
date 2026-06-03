@@ -2,6 +2,8 @@
 #include <array>
 #include <print>
 #include <raylib.h>
+#include <tuple>
+#include <vector>
 
 struct Board
 {
@@ -16,16 +18,30 @@ Board g_Board = {};
 
 class Block
 {
-    std::array<std::array<int, 4>, 2> m_Shape = {{{0, 0, 0, 0}, {1, 1, 1, 1}}};
-    int m_PosX = -1, m_PosY = -1;
+    const std::vector<std::vector<int>> m_Shape = {{1, 1, 1, 1}};
+    const int m_Width = m_Shape[0].size();
+    const int m_Height = m_Shape.size();
+    int m_PosX = 3, m_PosY = 0;
 
   public:
-    void Draw(int x, int y)
+    void Move()
     {
-        std::println("<{}, {}>", g_Board.c_NumRows, g_Board.c_NumCols);
-        m_PosX = std::min(x, g_Board.c_NumCols);
-        m_PosY = std::min(y, g_Board.c_NumRows);
+        const int shapeW = static_cast<int>(m_Shape[0].size());
+        const int shapeH = static_cast<int>(m_Shape.size());
+        const int maxX = g_Board.c_NumCols - shapeW;
+        const int maxY = g_Board.c_NumRows - shapeH;
+        if (IsKeyPressed(KEY_RIGHT))
+            m_PosX = std::clamp(m_PosX + 1, 0, maxX);
+        else if (IsKeyPressed(KEY_LEFT))
+            m_PosX = std::clamp(m_PosX - 1, 0, maxX);
+        else if (IsKeyPressed(KEY_UP))
+            m_PosY = std::clamp(m_PosY - 1, 0, maxY);
+        else if (IsKeyPressed(KEY_DOWN))
+            m_PosY = std::clamp(m_PosY + 1, 0, maxY);
+    }
 
+    void Draw()
+    {
         for (int sj = 0; sj < static_cast<int>(m_Shape.size()); sj++)
         {
             for (int si = 0; si < static_cast<int>(m_Shape[sj].size()); si++)
@@ -40,6 +56,16 @@ class Block
             }
         }
     }
+
+    std::tuple<int, int> getPosition()
+    {
+        return {m_PosX, m_PosY};
+    }
+
+    std::tuple<int, int> getSize()
+    {
+        return {m_Width, m_Height};
+    }
 };
 
 int main(void)
@@ -47,14 +73,17 @@ int main(void)
     InitWindow(720, 1280, "Taytris");
     Block block;
 
-    int x = 0, y = 0;
     while (!WindowShouldClose())
     {
+        // update
+        block.Move();
+
+        // draw
         BeginDrawing();
         ClearBackground(BLUE);
 
         // taking the rows out
-        for (int j = 0; const std::array<int, 10> &r : g_Board.m_Board)
+        for (int j = 0; const auto &r : g_Board.m_Board)
         {
             // the columns of the row
             for (int i = 0; const int &_ : r)
@@ -66,24 +95,7 @@ int main(void)
             ++j;
         }
 
-        if (IsKeyPressed(KEY_RIGHT))
-        {
-            x++;
-        }
-        else if (IsKeyPressed(KEY_LEFT))
-        {
-            x--;
-        }
-        else if (IsKeyPressed(KEY_UP))
-        {
-            y--;
-        }
-        else if (IsKeyPressed(KEY_DOWN))
-        {
-            y++;
-        }
-
-        block.Draw(x, y);
+        block.Draw();
 
         EndDrawing();
     }
