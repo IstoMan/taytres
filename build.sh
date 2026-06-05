@@ -64,6 +64,7 @@ WARN_CXXFLAGS=(
 
 INCLUDE_CXXFLAGS=(
   -I"${SRC_DIR}"
+  -I./include
 )
 
 # Raylib (system package)

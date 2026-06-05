@@ -1,0 +1,39 @@
+#pragma once
+#include <array>
+#include <vector>
+
+enum class BlockType
+{
+    EMPTY = 0,
+    I,
+    J,
+    L,
+    O,
+    S,
+    T,
+    Z
+};
+
+struct Board
+{
+    static constexpr int c_CellSize = 60;
+    static constexpr int c_NumRows = 20;
+    static constexpr int c_NumCols = 10;
+    std::array<std::array<BlockType, c_NumCols>, c_NumRows> m_Board = {};
+
+    BlockType peekBelow(int x, int y)
+    {
+        return At(x, y + 1);
+    }
+
+    BlockType At(int x, int y)
+    {
+        return m_Board.at(y).at(x);
+    }
+
+    void Put(int x, int y, BlockType type);
+    void Set(const std::vector<std::vector<int>> &shape, int posX, int posY, BlockType type);
+    void Print();
+};
+
+extern Board g_Board;
