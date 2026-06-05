@@ -22,10 +22,24 @@ struct Board
     static constexpr int c_CellSize = 60;
     static constexpr int c_NumRows = 20;
     static constexpr int c_NumCols = 10;
-    std::array<std::array<BlockType, c_NumCols>, c_NumRows> m_Board = {BlockType::EMPTY};
+    std::array<std::array<BlockType, c_NumCols>, c_NumRows> m_Board = {};
 };
 
 Board g_Board = {};
+
+void DrawBoard()
+{
+    std::println("----------START----------");
+    for (const auto &r : g_Board.m_Board)
+    {
+        for (const auto &c : r)
+        {
+            std::print("{} ", int(c));
+        }
+        std::println();
+    }
+    std::println("----------END----------");
+}
 
 class Timer
 {
@@ -72,22 +86,22 @@ class Block
     const int m_Width = m_Shape[0].size();
     const int m_Height = m_Shape.size();
     int m_PosX = 3, m_PosY = 15;
-    Timer t = Timer(1);
+    Timer m_FallTimer{1.0f};
 
   public:
     void Update(float dt)
     {
         if (m_PosY + m_Height < g_Board.c_NumRows)
         {
-            t.Step(dt);
+            m_FallTimer.Step(dt);
 
-            if (t.isDone())
+            if (m_FallTimer.isDone())
             {
                 m_PosY++;
-                t.Reset();
+                m_FallTimer.Reset();
             }
-            Move();
         }
+        Move();
     }
 
     void Rotate()
@@ -102,8 +116,6 @@ class Block
             m_PosX = std::clamp(m_PosX + 1, 0, maxX);
         else if (IsKeyPressed(KEY_LEFT))
             m_PosX = std::clamp(m_PosX - 1, 0, maxX);
-        else if (IsKeyPressed(KEY_UP))
-            m_PosY = std::clamp(m_PosY - 1, 0, maxY);
         else if (IsKeyPressed(KEY_DOWN))
             m_PosY = std::clamp(m_PosY + 1, 0, maxY);
     }
@@ -114,13 +126,13 @@ class Block
         {
             for (int si = 0; si < static_cast<int>(m_Shape[sj].size()); si++)
             {
-                if (m_Shape[sj][si] == 1)
-                {
-                    const int i = m_PosX + si;
-                    const int j = m_PosY + sj;
-                    DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
-                                  g_Board.c_CellSize, RED);
-                }
+                if (m_Shape[sj][si] == 0)
+                    continue;
+
+                const int boardX = m_PosX + si;
+                const int boardY = m_PosY + sj;
+                DrawRectangle(boardX * g_Board.c_CellSize, boardY * g_Board.c_CellSize, g_Board.c_CellSize,
+                              g_Board.c_CellSize, RED);
             }
         }
     }
@@ -143,18 +155,13 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-        // update
-        float dt = GetFrameTime();
-        block.Update(dt);
+        block.Update(GetFrameTime());
 
-        // draw
         BeginDrawing();
         ClearBackground(BLUE);
 
-        // taking the rows out
         for (int j = 0; const auto &r : g_Board.m_Board)
         {
-            // the columns of the row
             for (int i = 0; const auto &c : r)
             {
                 switch (c)
@@ -162,6 +169,10 @@ int main(void)
                 case BlockType::EMPTY:
                     DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
                                   g_Board.c_CellSize, BLACK);
+                    break;
+                case BlockType::Z:
+                    DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
+                                  g_Board.c_CellSize, RED);
                     break;
                 default:
                     DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
