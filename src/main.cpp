@@ -16,14 +16,64 @@ struct Board
 
 Board g_Board = {};
 
-class Block
+class Timer
 {
-    const std::vector<std::vector<int>> m_Shape = {{1, 1, 1, 1}};
-    const int m_Width = m_Shape[0].size();
-    const int m_Height = m_Shape.size();
-    int m_PosX = 3, m_PosY = 0;
+  private:
+    float m_Duration;
+    float m_CurrentTime = 0;
+    bool m_Done = false;
 
   public:
+    Timer(float duration) : m_Duration(duration)
+    {
+    }
+
+    void Step(float dt)
+    {
+        m_CurrentTime += dt;
+        if (m_CurrentTime >= m_Duration)
+        {
+            m_CurrentTime -= m_Duration;
+            m_Done = true;
+        }
+    }
+
+    bool isDone()
+    {
+        return m_Done;
+    }
+
+    void Reset()
+    {
+        m_CurrentTime = 0;
+        m_Done = false;
+    }
+};
+
+class Block
+{
+    const std::vector<std::vector<int>> m_Shape = {{1, 1, 0}, {0, 1, 1}};
+    const int m_Width = m_Shape[0].size();
+    const int m_Height = m_Shape.size();
+    int m_PosX = 3, m_PosY = 15;
+    Timer t = Timer(1);
+
+  public:
+    void Update(float dt)
+    {
+        if (m_PosY + m_Height < g_Board.c_NumRows)
+        {
+            t.Step(dt);
+
+            if (t.isDone())
+            {
+                m_PosY++;
+                t.Reset();
+            }
+            Move();
+        }
+    }
+
     void Move()
     {
         const int maxX = g_Board.c_NumCols - m_Width;
@@ -73,8 +123,9 @@ int main(void)
 
     while (!WindowShouldClose())
     {
+        float dt = GetFrameTime();
         // update
-        block.Move();
+        block.Update(dt);
 
         // draw
         BeginDrawing();
