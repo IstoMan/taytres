@@ -5,13 +5,24 @@
 #include <tuple>
 #include <vector>
 
+enum class BlockType
+{
+    EMPTY = 0,
+    I,
+    J,
+    L,
+    O,
+    S,
+    T,
+    Z
+};
+
 struct Board
 {
-
     static constexpr int c_CellSize = 60;
     static constexpr int c_NumRows = 20;
     static constexpr int c_NumCols = 10;
-    std::array<std::array<int, c_NumCols>, c_NumRows> m_Board = {};
+    std::array<std::array<BlockType, c_NumCols>, c_NumRows> m_Board = {BlockType::EMPTY};
 };
 
 Board g_Board = {};
@@ -48,6 +59,11 @@ class Timer
         m_CurrentTime = 0;
         m_Done = false;
     }
+
+    float getDuration()
+    {
+        return m_Duration;
+    }
 };
 
 class Block
@@ -72,6 +88,10 @@ class Block
             }
             Move();
         }
+    }
+
+    void Rotate()
+    {
     }
 
     void Move()
@@ -123,8 +143,8 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-        float dt = GetFrameTime();
         // update
+        float dt = GetFrameTime();
         block.Update(dt);
 
         // draw
@@ -135,10 +155,19 @@ int main(void)
         for (int j = 0; const auto &r : g_Board.m_Board)
         {
             // the columns of the row
-            for (int i = 0; const int &_ : r)
+            for (int i = 0; const auto &c : r)
             {
-                DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize, g_Board.c_CellSize,
-                              PINK);
+                switch (c)
+                {
+                case BlockType::EMPTY:
+                    DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
+                                  g_Board.c_CellSize, BLACK);
+                    break;
+                default:
+                    DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
+                                  g_Board.c_CellSize, PINK);
+                    break;
+                }
                 ++i;
             }
             ++j;
