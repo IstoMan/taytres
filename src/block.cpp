@@ -48,6 +48,16 @@ void Block::Draw()
             const int i = m_PosX + si;
             const int j = m_PosY + sj;
             DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize, g_Board.c_CellSize, RED);
+            DrawBlock(i, j, RED);
         }
     }
+}
+
+void DrawBlock(int x, int y, Color fg, Color border)
+{
+    float posX = x * g_Board.c_CellSize;
+    float posY = y * g_Board.c_CellSize;
+    float size = g_Board.c_CellSize;
+    DrawRectangleGradientV(posX, posY, size, size, fg, WHITE);
+    DrawRectangleLinesEx({.x = posX, .y = posY, .width = size, .height = size}, 2, border);
 }

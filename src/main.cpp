@@ -2,15 +2,6 @@
 #include "board.hpp"
 #include <raylib.h>
 
-void DrawBlock(int x, int y, Color color)
-{
-    float posX = x * g_Board.c_CellSize;
-    float posY = y * g_Board.c_CellSize;
-    float size = g_Board.c_CellSize;
-    DrawRectangleGradientV(posX, posY, size, size, color, WHITE);
-    DrawRectangleLinesEx({.x = posX, .y = posY, .width = size, .height = size}, 2, BLACK);
-}
-
 int main(void)
 {
     InitWindow(720, 1280, "Taytris");

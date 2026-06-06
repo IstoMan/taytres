@@ -23,7 +23,7 @@ void Board::Put(int x, int y, BlockType type)
 void Board::Print()
 {
     std::println("----------START----------");
-    for (const auto &r : g_Board.m_Board)
+    for (const auto &r : m_Board)
     {
         for (const auto &c : r)
         {

@@ -1,6 +1,7 @@
 #pragma once
 #include "board.hpp"
 #include "timer.hpp"
+#include <raylib.h>
 #include <vector>
 
 class Block
@@ -34,3 +35,5 @@ class Block
         return {m_Width, m_Height};
     }
 };
+
+void DrawBlock(int x, int y, Color fg, Color border = BLACK);
