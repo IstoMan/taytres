@@ -25,19 +25,14 @@ int main(void)
                 switch (c)
                 {
                 case BlockType::EMPTY:
-                    // DrawBlock(i, j, BLACK);
                     DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
                                   g_Board.c_CellSize, BLACK);
                     break;
                 case BlockType::Z:
-                    // DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
-                    //               g_Board.c_CellSize, RED);
                     DrawBlock(i, j, RED);
                     break;
                 default:
-                    DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize,
-                                  g_Board.c_CellSize, PINK);
-                    break;
+                    DrawBlock(i, j, PINK);
                 }
                 ++i;
             }

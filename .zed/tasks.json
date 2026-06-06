@@ -1,0 +1,24 @@
+[
+  {
+    "label": "Run",
+    "command": "cmake -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build && exec ./build/taytres",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "hide": "never",
+    "allow_concurrent_runs": false
+  },
+  {
+    "label": "Build Debug",
+    "command": "cmake -B build -DCMAKE_BUILD_TYPE=Debug && cmake --build build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "hide": "on_success"
+  },
+  {
+    "label": "Build Release",
+    "command": "cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "no_focus",
+    "hide": "on_success"
+  }
+]

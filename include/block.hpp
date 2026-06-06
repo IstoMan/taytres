@@ -6,10 +6,17 @@
 
 class Block
 {
+    // 1 1 0
+    // 0 1 1
+    //
+    // 1 0
+    // 1 1
+    // 0 1
     const std::vector<std::vector<int>> m_Shape = {{1, 1, 0}, {0, 1, 1}};
-    const int m_Width = m_Shape[0].size();
-    const int m_Height = m_Shape.size();
-    int m_PosX = 3, m_PosY = 15;
+    std::vector<std::vector<int>> m_CurrShape = m_Shape;
+    int m_Width = m_Shape[0].size();
+    int m_Height = m_Shape.size();
+    int m_PosX = 3, m_PosY = 0;
     Timer m_FallTimer{1.0f};
     BlockType m_Type = BlockType::Z;
     bool m_ShouldMove = true;
