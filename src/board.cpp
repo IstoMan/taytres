@@ -1,5 +1,4 @@
 #include "board.hpp"
-#include "block.hpp"
 #include <algorithm>
 #include <print>
 
@@ -74,36 +73,6 @@ void Board::Set(const std::vector<std::vector<int>> &shape, int posX, int posY, 
 void Board::Put(int x, int y, BlockType type)
 {
     m_Board.at(y).at(x) = type;
-}
-
-void Board::Draw()
-{
-    const float cell = c_CellSize;
-    const float boardW = c_NumCols * cell;
-    const float boardH = c_NumRows * cell;
-
-    DrawRectangleRec({.x = c_OriginX, .y = c_OriginY, .width = boardW, .height = boardH}, Color{15, 15, 25, 255});
-
-    for (int j = 0; j < c_NumRows; j++)
-    {
-        for (int i = 0; i < c_NumCols; i++)
-        {
-            const BlockType c = m_Board[j][i];
-            if (c == BlockType::EMPTY)
-            {
-                const float px = c_OriginX + i * cell;
-                const float py = c_OriginY + j * cell;
-                DrawRectangleLinesEx({.x = px, .y = py, .width = cell, .height = cell}, 1, Color{40, 40, 55, 255});
-            }
-            else
-            {
-                DrawBlock(i, j, getBlockColor(c));
-            }
-        }
-    }
-
-    DrawRectangleLinesEx({.x = c_OriginX - 3, .y = c_OriginY - 3, .width = boardW + 6, .height = boardH + 6}, 3,
-                         LIGHTGRAY);
 }
 
 void Board::Print()

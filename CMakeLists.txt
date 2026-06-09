@@ -26,6 +26,10 @@ add_executable(taytres
   src/main.cpp
   src/board.cpp
   src/block.cpp
+  src/game.cpp
+  src/piece_bag.cpp
+  src/renderer.cpp
+  src/tetromino.cpp
 )
 
 target_include_directories(taytres PRIVATE
