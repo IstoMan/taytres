@@ -84,6 +84,36 @@ void Block::Rotate()
     m_Height = m_CurrShape.size();
 }
 
+int Block::GhostY() const
+{
+    int y = m_PosY;
+    while (g_Board.CanPlace(m_CurrShape, m_PosX, y + 1))
+        y++;
+    return y;
+}
+
+void Block::DrawGhost()
+{
+    const int gy = GhostY();
+    if (gy <= m_PosY)
+        return;
+
+    const float size = g_Board.c_CellSize;
+    for (size_t sj = 0; sj < m_CurrShape.size(); sj++)
+    {
+        for (size_t si = 0; si < m_CurrShape[sj].size(); si++)
+        {
+            if (m_CurrShape[sj][si] == 0)
+                continue;
+
+            const float px = g_Board.c_OriginX + (m_PosX + static_cast<int>(si)) * size;
+            const float py = g_Board.c_OriginY + (gy + static_cast<int>(sj)) * size;
+            DrawRectangleLinesEx({.x = px + 3, .y = py + 3, .width = size - 6, .height = size - 6}, 2,
+                                 Fade(m_Info.Color, 0.45f));
+        }
+    }
+}
+
 Color getBlockColor(BlockType type)
 {
     if (type == BlockType::EMPTY)
@@ -92,11 +122,39 @@ Color getBlockColor(BlockType type)
     return BlockDesc[type].Color;
 }
 
+void DrawCell(float px, float py, float size, Color fg)
+{
+    const Color light = ColorBrightness(fg, 0.45f);
+    const Color dark = ColorBrightness(fg, -0.45f);
+    const Color sheen = ColorBrightness(fg, 0.75f);
+    const float bevel = size * 0.20f;
+
+    DrawRectangleRec({.x = px, .y = py, .width = size, .height = size}, dark);
+    DrawRectangleRec({.x = px, .y = py, .width = size - bevel, .height = size - bevel}, light);
+    DrawRectangleRec({.x = px + bevel, .y = py + bevel, .width = size - 2 * bevel, .height = size - 2 * bevel}, fg);
+    DrawRectangleRec({.x = px + bevel * 0.5f, .y = py + bevel * 0.5f, .width = bevel * 0.7f, .height = bevel * 0.7f},
+                     sheen);
+    DrawRectangleLinesEx({.x = px, .y = py, .width = size, .height = size}, 1, Fade(BLACK, 0.6f));
+}
+
 void DrawBlock(int x, int y, Color fg, Color border)
 {
-    float posX = x * g_Board.c_CellSize;
-    float posY = y * g_Board.c_CellSize;
-    float size = g_Board.c_CellSize;
-    DrawRectangle(posX, posY, size, size, fg);
-    DrawRectangleLinesEx({.x = posX, .y = posY, .width = size, .height = size}, 2, border);
+    const float size = g_Board.c_CellSize;
+    const float px = g_Board.c_OriginX + x * size;
+    const float py = g_Board.c_OriginY + y * size;
+    DrawCell(px, py, size, fg);
+}
+
+void DrawShapePreview(const std::vector<std::vector<int>> &shape, Color color, float px, float py, float cell)
+{
+    for (size_t sj = 0; sj < shape.size(); sj++)
+    {
+        for (size_t si = 0; si < shape[sj].size(); si++)
+        {
+            if (shape[sj][si] == 0)
+                continue;
+
+            DrawCell(px + static_cast<int>(si) * cell, py + static_cast<int>(sj) * cell, cell, color);
+        }
+    }
 }

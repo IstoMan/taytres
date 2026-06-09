@@ -37,4 +37,9 @@ class Timer
     {
         return m_Duration;
     }
+
+    void SetDuration(float duration)
+    {
+        m_Duration = duration;
+    }
 };

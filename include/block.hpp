@@ -28,6 +28,8 @@ class Block
     bool Move(int dx, int dy);
     void HardDrop();
     void Draw();
+    void DrawGhost();
+    int GhostY() const;
 
     bool IsLocked() const
     {
@@ -61,4 +63,6 @@ class Block
 };
 
 Color getBlockColor(BlockType type);
+void DrawCell(float px, float py, float size, Color fg);
 void DrawBlock(int x, int y, Color fg, Color border = BLACK);
+void DrawShapePreview(const std::vector<std::vector<int>> &shape, Color color, float px, float py, float cell);
