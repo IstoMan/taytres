@@ -32,6 +32,9 @@ struct Board
         return m_Board.at(y).at(x);
     }
 
+    bool CanPlace(const std::vector<std::vector<int>> &shape, int posX, int posY);
+    int ClearFullRows();
+    void Reset();
     void Put(int x, int y, BlockType type);
     void Set(const std::vector<std::vector<int>> &shape, int posX, int posY, BlockType type);
     void Print();

@@ -1,6 +1,5 @@
 #include "block.hpp"
 #include "board.hpp"
-#include <algorithm>
 #include <raylib.h>
 #include <unordered_map>
 #include <vector>
@@ -17,49 +16,33 @@ std::unordered_map<BlockType, BlockInfo> BlockDesc = {
 
 Block::Block(BlockType type)
 {
+    m_Type = type;
     m_Info = BlockDesc[type];
     m_CurrShape = m_Info.Shape;
     m_Width = m_CurrShape[0].size();
     m_Height = m_CurrShape.size();
+    m_PosX = (g_Board.c_NumCols - m_Width) / 2;
 }
 
-void Block::Update(float dt)
+bool Block::Move(int dx, int dy)
 {
-    if (m_PosY + m_Height < g_Board.c_NumRows)
-    {
-        m_FallTimer.Step(dt);
+    if (m_Locked)
+        return false;
 
-        if (m_FallTimer.isDone())
-        {
-            m_PosY++;
-            m_FallTimer.Reset();
-        }
-    }
-    else
-    {
-        g_Board.Set(m_CurrShape, m_PosX, m_PosY, m_Type);
-        m_ShouldMove = false;
-        g_Board.Print();
-    }
-    Move(dt);
+    if (!g_Board.CanPlace(m_CurrShape, m_PosX + dx, m_PosY + dy))
+        return false;
+
+    m_PosX += dx;
+    m_PosY += dy;
+    return true;
 }
 
-void Block::Move(float dt)
+void Block::HardDrop()
 {
-
-    const int maxX = g_Board.c_NumCols - m_Width;
-    m_MoveTimer.Step(dt);
-    if (m_MoveTimer.isDone())
+    while (Move(0, 1))
     {
-        if (IsKeyDown(KEY_RIGHT))
-            m_PosX = std::clamp(m_PosX + 1, 0, maxX);
-        else if (IsKeyDown(KEY_LEFT))
-            m_PosX = std::clamp(m_PosX - 1, 0, maxX);
-        else if (IsKeyDown(KEY_UP))
-            Rotate();
-
-        m_MoveTimer.Reset();
     }
+    Lock();
 }
 
 void Block::Draw()
@@ -80,24 +63,33 @@ void Block::Draw()
 
 void Block::Rotate()
 {
+    if (m_Locked)
+        return;
+
     std::vector<std::vector<int>> result(m_CurrShape.at(0).size(), std::vector<int>(m_CurrShape.size()));
 
-    for (size_t i = 0; i < m_CurrShape.size(); ++i)
+    for (size_t y = 0; y < m_CurrShape.size(); ++y)
     {
-        for (size_t j = 0; j < m_CurrShape.at(i).size(); ++j)
+        for (size_t x = 0; x < m_CurrShape.at(y).size(); ++x)
         {
-            result.at(j).at(i) = m_CurrShape.at(i).at(j);
+            result.at(x).at(m_CurrShape.size() - y - 1) = m_CurrShape.at(y).at(x);
         }
     }
 
-    m_Width = m_CurrShape.size();
-    m_Height = m_CurrShape.at(0).size();
+    if (!g_Board.CanPlace(result, m_PosX, m_PosY))
+        return;
 
-    if (m_Width + m_PosX > g_Board.c_NumCols)
-    {
-        m_PosX -= (m_Width + m_PosX) - g_Board.c_NumCols;
-    }
     m_CurrShape = result;
+    m_Width = m_CurrShape.at(0).size();
+    m_Height = m_CurrShape.size();
+}
+
+Color getBlockColor(BlockType type)
+{
+    if (type == BlockType::EMPTY)
+        return DARKBLUE;
+
+    return BlockDesc[type].Color;
 }
 
 void DrawBlock(int x, int y, Color fg, Color border)

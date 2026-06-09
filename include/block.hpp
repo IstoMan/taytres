@@ -1,6 +1,5 @@
 #pragma once
 #include "board.hpp"
-#include "timer.hpp"
 #include <raylib.h>
 #include <unordered_map>
 #include <vector>
@@ -21,31 +20,45 @@ class Block
     int m_Width;
     int m_Height;
     int m_PosX = 3, m_PosY = 0;
-    Timer m_FallTimer{1.0f};
-    Timer m_MoveTimer{0.2f};
-    bool m_ShouldMove = true;
+    bool m_Locked = false;
 
   public:
-    Block(BlockType type);
-    void Update(float dt);
+    explicit Block(BlockType type);
     void Rotate();
-    void Move(float dt);
+    bool Move(int dx, int dy);
+    void HardDrop();
     void Draw();
 
-    bool IsMoving()
+    bool IsLocked() const
     {
-        return m_ShouldMove;
+        return m_Locked;
     }
 
-    std::tuple<int, int> getPosition()
+    void Lock()
+    {
+        m_Locked = true;
+    }
+
+    std::tuple<int, int> getPosition() const
     {
         return {m_PosX, m_PosY};
     }
 
-    std::tuple<int, int> getSize()
+    std::tuple<int, int> getSize() const
     {
         return {m_Width, m_Height};
     }
+
+    const std::vector<std::vector<int>> &getShape() const
+    {
+        return m_CurrShape;
+    }
+
+    BlockType getType() const
+    {
+        return m_Type;
+    }
 };
 
+Color getBlockColor(BlockType type);
 void DrawBlock(int x, int y, Color fg, Color border = BLACK);
