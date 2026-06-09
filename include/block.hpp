@@ -2,29 +2,34 @@
 #include "board.hpp"
 #include "timer.hpp"
 #include <raylib.h>
+#include <unordered_map>
 #include <vector>
+
+struct BlockInfo
+{
+    std::vector<std::vector<int>> Shape;
+    Color Color;
+};
+
+extern std::unordered_map<BlockType, BlockInfo> BlockDesc;
 
 class Block
 {
-    // 1 1 0
-    // 0 1 1
-    //
-    // 1 0
-    // 1 1
-    // 0 1
-    const std::vector<std::vector<int>> m_Shape = {{1, 1, 0}, {0, 1, 1}};
-    std::vector<std::vector<int>> m_CurrShape = m_Shape;
-    int m_Width = m_Shape[0].size();
-    int m_Height = m_Shape.size();
+    BlockInfo m_Info;
+    BlockType m_Type;
+    std::vector<std::vector<int>> m_CurrShape;
+    int m_Width;
+    int m_Height;
     int m_PosX = 3, m_PosY = 0;
     Timer m_FallTimer{1.0f};
-    BlockType m_Type = BlockType::Z;
+    Timer m_MoveTimer{0.2f};
     bool m_ShouldMove = true;
 
   public:
+    Block(BlockType type);
     void Update(float dt);
     void Rotate();
-    void Move();
+    void Move(float dt);
     void Draw();
 
     bool IsMoving()

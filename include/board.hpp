@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <raylib.h>
 #include <vector>
 
 enum class BlockType
@@ -34,6 +35,7 @@ struct Board
     void Put(int x, int y, BlockType type);
     void Set(const std::vector<std::vector<int>> &shape, int posX, int posY, BlockType type);
     void Print();
+    void Draw();
 };
 
 extern Board g_Board;

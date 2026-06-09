@@ -1,11 +1,27 @@
 #include "block.hpp"
 #include "board.hpp"
 #include <algorithm>
-#include <cstddef>
-#include <cstdlib>
-#include <print>
 #include <raylib.h>
+#include <unordered_map>
 #include <vector>
+
+std::unordered_map<BlockType, BlockInfo> BlockDesc = {
+    {BlockType::I, {.Shape = {{1, 1, 1, 1}}, .Color = SKYBLUE}},
+    {BlockType::J, {.Shape = {{1, 0, 0}, {1, 1, 1}}, .Color = BLUE}},
+    {BlockType::L, {.Shape = {{0, 0, 1}, {1, 1, 1}}, .Color = ORANGE}},
+    {BlockType::O, {.Shape = {{1, 1}, {1, 1}}, .Color = YELLOW}},
+    {BlockType::S, {.Shape = {{0, 1, 1}, {1, 1, 0}}, .Color = YELLOW}},
+    {BlockType::T, {.Shape = {{0, 1, 0}, {1, 1, 1}}, .Color = PURPLE}},
+    {BlockType::Z, {.Shape = {{1, 1, 0}, {0, 1, 1}}, .Color = RED}},
+};
+
+Block::Block(BlockType type)
+{
+    m_Info = BlockDesc[type];
+    m_CurrShape = m_Info.Shape;
+    m_Width = m_CurrShape[0].size();
+    m_Height = m_CurrShape.size();
+}
 
 void Block::Update(float dt)
 {
@@ -25,20 +41,25 @@ void Block::Update(float dt)
         m_ShouldMove = false;
         g_Board.Print();
     }
-    Move();
+    Move(dt);
 }
 
-void Block::Move()
+void Block::Move(float dt)
 {
 
     const int maxX = g_Board.c_NumCols - m_Width;
-    // const int maxY = g_Board.c_NumRows - m_Height;
-    if (IsKeyPressed(KEY_RIGHT))
-        m_PosX = std::clamp(m_PosX + 1, 0, maxX);
-    else if (IsKeyPressed(KEY_LEFT))
-        m_PosX = std::clamp(m_PosX - 1, 0, maxX);
-    else if (IsKeyPressed(KEY_DOWN))
-        Rotate();
+    m_MoveTimer.Step(dt);
+    if (m_MoveTimer.isDone())
+    {
+        if (IsKeyDown(KEY_RIGHT))
+            m_PosX = std::clamp(m_PosX + 1, 0, maxX);
+        else if (IsKeyDown(KEY_LEFT))
+            m_PosX = std::clamp(m_PosX - 1, 0, maxX);
+        else if (IsKeyDown(KEY_UP))
+            Rotate();
+
+        m_MoveTimer.Reset();
+    }
 }
 
 void Block::Draw()
@@ -52,8 +73,7 @@ void Block::Draw()
 
             const int i = m_PosX + si;
             const int j = m_PosY + sj;
-            DrawRectangle(i * g_Board.c_CellSize, j * g_Board.c_CellSize, g_Board.c_CellSize, g_Board.c_CellSize, RED);
-            DrawBlock(i, j, RED);
+            DrawBlock(i, j, m_Info.Color);
         }
     }
 }
@@ -70,18 +90,14 @@ void Block::Rotate()
         }
     }
 
-    std::println("Width + Pos: {}", m_Width + m_PosX);
-    std::println("Num of Rows: {}", g_Board.c_NumCols);
-    if (m_Width + m_PosX > g_Board.c_NumCols)
-    {
-        int diff = (m_Width + m_PosX) - g_Board.c_NumCols;
-        std::println("diff: {}", diff);
-        m_PosX -= diff;
-    }
-    m_CurrShape = result;
-
     m_Width = m_CurrShape.size();
     m_Height = m_CurrShape.at(0).size();
+
+    if (m_Width + m_PosX > g_Board.c_NumCols)
+    {
+        m_PosX -= (m_Width + m_PosX) - g_Board.c_NumCols;
+    }
+    m_CurrShape = result;
 }
 
 void DrawBlock(int x, int y, Color fg, Color border)
@@ -89,6 +105,6 @@ void DrawBlock(int x, int y, Color fg, Color border)
     float posX = x * g_Board.c_CellSize;
     float posY = y * g_Board.c_CellSize;
     float size = g_Board.c_CellSize;
-    DrawRectangleGradientV(posX, posY, size, size, fg, WHITE);
+    DrawRectangle(posX, posY, size, size, fg);
     DrawRectangleLinesEx({.x = posX, .y = posY, .width = size, .height = size}, 2, border);
 }
