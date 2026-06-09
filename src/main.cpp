@@ -16,15 +16,31 @@ constexpr int c_ScreenWidth = c_PanelX + 320;
 constexpr int c_ScreenHeight = Board::c_OriginY + c_BoardH + 60;
 constexpr int c_PanelW = c_ScreenWidth - c_PanelX - 40;
 
-BlockType RandomBlockType()
+struct PieceBag
 {
-    static std::mt19937 rng(std::random_device{}());
-    static constexpr std::array<BlockType, 7> types = {
+    std::array<BlockType, 7> Bag = {
         BlockType::I, BlockType::J, BlockType::L, BlockType::O, BlockType::S, BlockType::T, BlockType::Z,
     };
-    std::uniform_int_distribution<size_t> dist(0, types.size() - 1);
-    return types[dist(rng)];
-}
+    size_t Index = Bag.size();
+    std::mt19937 Rng{std::random_device{}()};
+
+    void Refill()
+    {
+        Bag = {
+            BlockType::I, BlockType::J, BlockType::L, BlockType::O, BlockType::S, BlockType::T, BlockType::Z,
+        };
+        std::shuffle(Bag.begin(), Bag.end(), Rng);
+        Index = 0;
+    }
+
+    BlockType Next()
+    {
+        if (Index >= Bag.size())
+            Refill();
+
+        return Bag[Index++];
+    }
+};
 
 float FallSpeedForLevel(int level)
 {
@@ -78,6 +94,7 @@ void DrawGameOver(int score)
 struct GameState
 {
     std::unique_ptr<Block> ActiveBlock;
+    PieceBag Randomizer;
     BlockType NextType = BlockType::I;
     Timer FallTimer{0.8f};
     int Score = 0;
@@ -94,14 +111,15 @@ struct GameState
         GameOver = false;
         FallTimer.SetDuration(FallSpeedForLevel(Level));
         FallTimer.Reset();
-        NextType = RandomBlockType();
+        Randomizer.Refill();
+        NextType = Randomizer.Next();
         SpawnBlock();
     }
 
     void SpawnBlock()
     {
         ActiveBlock = std::make_unique<Block>(NextType);
-        NextType = RandomBlockType();
+        NextType = Randomizer.Next();
         if (!CanPlaceActive())
         {
             GameOver = true;
